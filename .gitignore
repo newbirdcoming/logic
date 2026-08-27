@@ -1,0 +1,10 @@
+bin/
+data/
+vendor/
+*.db
+*.db-*
+.env
+.idea/
+.vscode/
+*.exe
+*.test

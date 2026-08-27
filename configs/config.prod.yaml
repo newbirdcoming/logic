@@ -1,0 +1,20 @@
+server:
+  addr: ":8080"
+
+database:
+  dsn: "logic:logic@tcp(mysql:3306)/logic?parseTime=true&loc=UTC&charset=utf8mb4"
+
+redis:
+  addr: "redis:6379"
+  password: ""
+  db: 0
+
+auth:
+  jwt_secret: "CHANGE_ME"
+  access_token_ttl: "10m"
+  refresh_token_ttl: "720h"
+  bcrypt_cost: 12
+
+log:
+  level: "info"
+  development: false
