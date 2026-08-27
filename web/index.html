@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logic Auth Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/demo/styles.css" />
+</head>
+<body>
+  <div class="bg"></div>
+  <main class="shell">
+    <header class="top">
+      <div>
+        <p class="brand">Logic Auth</p>
+        <h1>会话与多设备演示</h1>
+        <p class="sub">短 JWT + Redis Session · 改密全踢 · 设备列表</p>
+      </div>
+      <div class="status" id="connStatus">检测服务中…</div>
+    </header>
+
+    <section class="panel" id="authPanel">
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="login">登录</button>
+        <button type="button" class="tab" data-tab="register">注册</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>用户名<input name="username" autocomplete="username" required minlength="3" placeholder="alice" /></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="至少 6 位" /></label>
+        <label>设备名<input name="device_name" placeholder="例如 Chrome / 办公室电脑" /></label>
+        <button type="submit" class="btn primary">登录</button>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <label>用户名<input name="username" autocomplete="username" required minlength="3" /></label>
+        <label>密码<input name="password" type="password" autocomplete="new-password" required minlength="6" /></label>
+        <button type="submit" class="btn primary">注册并登录</button>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="appPanel">
+      <div class="row between">
+        <div>
+          <p class="muted">当前用户</p>
+          <p class="userline" id="userLine">—</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="btnRefresh">刷新 Token</button>
+          <button type="button" class="btn" id="btnLogout">登出当前</button>
+          <button type="button" class="btn danger" id="btnLogoutAll">全设备登出</button>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <article class="card">
+          <h2>Access / Session</h2>
+          <dl class="kv" id="tokenMeta"></dl>
+        </article>
+        <article class="card">
+          <h2>修改密码</h2>
+          <p class="hint">成功后会撤销全部会话，需重新登录。</p>
+          <form id="pwdForm" class="form compact">
+            <label>旧密码<input name="old_password" type="password" required /></label>
+            <label>新密码<input name="new_password" type="password" required minlength="6" /></label>
+            <button type="submit" class="btn">提交改密</button>
+          </form>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="row between">
+          <h2>登录设备</h2>
+          <button type="button" class="btn ghost" id="btnReloadSessions">刷新列表</button>
+        </div>
+        <div id="sessionList" class="sessions"></div>
+      </article>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="row between">
+        <h2>请求日志</h2>
+        <button type="button" class="btn ghost" id="btnClearLog">清空</button>
+      </div>
+      <pre id="log" class="log"></pre>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/demo/app.js"></script>
+</body>
+</html>

@@ -2,7 +2,10 @@
 -- Sessions + credentials_version hot cache live in Redis.
 --
 -- docker-compose mounts this to /docker-entrypoint-initdb.d (first empty volume only).
--- Manual: mysql -h127.0.0.1 -P3306 -ulogic -p logic < deploy/mysql/01_schema.sql
+-- Manual (no local mysql client):
+--   make mysql-init
+-- or:
+--   docker compose exec -T mysql mysql -uroot -prootpass < deploy/mysql/01_schema.sql
 
 SET NAMES utf8mb4;
 

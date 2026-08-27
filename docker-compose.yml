@@ -58,7 +58,6 @@ services:
       REFRESH_TOKEN_TTL: "${REFRESH_TOKEN_TTL:-720h}"
       LOG_LEVEL: "${LOG_LEVEL:-info}"
       LOG_DEV: "false"
-      CONFIG_PATH: "/app/configs/config.yaml"
     depends_on:
       mysql:
         condition: service_healthy

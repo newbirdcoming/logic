@@ -3,7 +3,6 @@ FROM golang:1.22-alpine AS builder
 
 WORKDIR /src
 
-# Use Aliyun alpine mirror to avoid apk hang
 RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories \
   && apk add --no-cache ca-certificates
 
@@ -28,12 +27,11 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
 WORKDIR /app
 
 COPY --from=builder /out/server /app/server
-COPY configs/config.prod.yaml /app/configs/config.yaml
+COPY web /app/web
 
 RUN chown -R appuser:appuser /app
 USER appuser
 
-ENV CONFIG_PATH=/app/configs/config.yaml
 ENV LOG_DEV=false
 ENV TZ=Asia/Shanghai
 
@@ -43,4 +41,3 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
 
 ENTRYPOINT ["/app/server"]
-CMD ["-config", "/app/configs/config.yaml"]

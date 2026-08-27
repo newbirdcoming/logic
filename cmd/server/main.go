@@ -64,6 +64,15 @@ func main() {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 
+	// Static demo UI. Avoid registering /demo/ alongside Static("/demo") — Gin conflicts.
+	r.Static("/demo", "./web")
+	r.GET("/", func(c *gin.Context) {
+		c.Redirect(http.StatusFound, "/demo/index.html")
+	})
+	r.GET("/demo", func(c *gin.Context) {
+		c.Redirect(http.StatusFound, "/demo/index.html")
+	})
+
 	v1 := r.Group("/api/v1")
 	{
 		auth := v1.Group("/auth")
