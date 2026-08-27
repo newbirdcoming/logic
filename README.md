@@ -16,8 +16,8 @@
 | 数据 | 位置 | 说明 |
 |------|------|------|
 | 用户账号 / 密码哈希 / `credentials_version` 权威值 | **MySQL** | 持久化 |
-| Session / Refresh | **Redis** | 热路径，带 TTL |
-| `ver` 缓存 | **Redis** `auth:ver:{userID}` | 鉴权时读 Redis，避免每次打 MySQL |
+| Session / Refresh | **Redis** | 热路径，带 TTL；鉴权时按 JWT `sid` 查 session，踢设备立刻生效 |
+| `ver` 缓存 | **Redis** `auth:ver:{userID}` | 改密/全登出后使旧 Access 立刻失效 |
 
 ```bash
 cp .env.example .env   # 设置 JWT_SECRET

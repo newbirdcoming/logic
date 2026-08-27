@@ -264,8 +264,9 @@ func (a *AuthService) ChangePassword(ctx context.Context, userID, oldPassword, n
 	return nil
 }
 
-// ParseAndValidateAccess verifies JWT locally and checks credentials version from Redis
-// (MySQL fallback only on cache miss). Does not hit session store on every request.
+// ParseAndValidateAccess verifies JWT, credentials version, and that the session still exists.
+// Checking Redis session by sid makes single-device revoke take effect immediately
+// (without a token blacklist); ver covers password-change / logout-all.
 func (a *AuthService) ParseAndValidateAccess(ctx context.Context, tokenStr string) (*AccessClaims, error) {
 	claims := &AccessClaims{}
 	token, err := jwt.ParseWithClaims(tokenStr, claims, func(t *jwt.Token) (any, error) {
@@ -275,6 +276,9 @@ func (a *AuthService) ParseAndValidateAccess(ctx context.Context, tokenStr strin
 		return []byte(a.cfg.JWTSecret), nil
 	})
 	if err != nil || !token.Valid {
+		return nil, ErrInvalidToken
+	}
+	if claims.SessionID == "" || claims.UserID == "" {
 		return nil, ErrInvalidToken
 	}
 
@@ -295,6 +299,18 @@ func (a *AuthService) ParseAndValidateAccess(ctx context.Context, tokenStr strin
 	if claims.Version != ver {
 		return nil, ErrInvalidToken
 	}
+
+	sess, err := a.sessions.GetSessionByID(ctx, claims.SessionID)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			return nil, ErrInvalidToken
+		}
+		return nil, err
+	}
+	if sess.UserID != claims.UserID || !sess.Active(time.Now().UTC()) {
+		return nil, ErrInvalidToken
+	}
+
 	return claims, nil
 }
 
